@@ -14,13 +14,7 @@ Nothing else is forced:
 
 ## What you need
 
-| To do this | You need |
-|---|---|
-| Use it in WEKA | WEKA 3.8.1, 3.9.1 or newer, on Windows, macOS or Linux |
-| Change the code on your computer | A JDK (Java development kit), version 11 or newer |
-| Change the code on GitHub | Nothing. GitHub builds and tests every change |
-
-You do not need Docker or conda.
+WEKA 3.8.1, 3.9.1 or newer, on Windows, macOS or Linux.
 
 ## Install
 
