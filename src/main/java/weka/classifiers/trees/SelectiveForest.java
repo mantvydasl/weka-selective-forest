@@ -14,8 +14,8 @@
  */
 
 /*
- *    MustHaveForest.java
- *    Copyright (C) 2026 MustHaveForest contributors
+ *    SelectiveForest.java
+ *    Copyright (C) 2026 SelectiveForest contributors
  */
 
 package weka.classifiers.trees;
@@ -28,16 +28,16 @@ import weka.gui.ProgrammaticProperty;
  * A random forest that keeps only trees that split on every attribute in a
  * given list.
  * <p>
- * It is WEKA's own {@link RandomForest} with {@link MustHaveTree} instead of
+ * It is WEKA's own {@link RandomForest} with {@link SelectiveTree} instead of
  * {@link RandomTree}. All settings of RandomForest work as usual. Without
  * required attributes, the forest is the same as RandomForest.
  */
-public class MustHaveForest extends RandomForest {
+public class SelectiveForest extends RandomForest {
 
   private static final long serialVersionUID = 1L;
 
-  public MustHaveForest() {
-    MustHaveTree tree = new MustHaveTree();
+  public SelectiveForest() {
+    SelectiveTree tree = new SelectiveTree();
     tree.setDoNotCheckCapabilities(true); // the forest checks the data itself
     super.setClassifier(tree);
   }
@@ -45,25 +45,26 @@ public class MustHaveForest extends RandomForest {
   @Override
   public String globalInfo() {
     return "Random forest that keeps only trees that split on every attribute "
-      + "in a given list (mustHave). A tree without all of them is thrown away "
-      + "and a new one is grown in its place. Nothing else is forced: where "
-      + "and how often the required attributes are used is left to chance. "
-      + "Without required attributes, this is the same as RandomForest.\n\n"
+      + "in a given list (requiredAttributes). A tree without all of them is "
+      + "thrown away and a new one is grown in its place. Nothing else is "
+      + "forced: where and how often the required attributes are used is left "
+      + "to chance. Without required attributes, this is the same as "
+      + "RandomForest.\n\n"
       + "For more information on random forests, see:\n\n"
       + getTechnicalInformation();
   }
 
   @Override
   protected String defaultClassifierString() {
-    return MustHaveTree.class.getName();
+    return SelectiveTree.class.getName();
   }
 
   @Override
   @ProgrammaticProperty
   public void setClassifier(Classifier newClassifier) {
-    if (!(newClassifier instanceof MustHaveTree)) {
-      throw new IllegalArgumentException(
-        "MustHaveForest: Argument of setClassifier() must be a MustHaveTree.");
+    if (!(newClassifier instanceof SelectiveTree)) {
+      throw new IllegalArgumentException("SelectiveForest: Argument of "
+        + "setClassifier() must be a SelectiveTree.");
     }
     super.setClassifier(newClassifier);
   }
@@ -73,10 +74,10 @@ public class MustHaveForest extends RandomForest {
     // When WEKA builds several trees at the same time, it does not pass on
     // the errors of single trees. So look for wrong names first, and make sure
     // afterwards that every tree has its attributes.
-    MustHaveTree.findAttributes(getMustHave(), data);
+    SelectiveTree.findAttributes(getRequiredAttributes(), data);
     super.buildClassifier(data);
     for (Classifier tree : m_Classifiers) {
-      ((MustHaveTree) tree).checkFound();
+      ((SelectiveTree) tree).checkFound();
     }
   }
 
@@ -89,7 +90,7 @@ public class MustHaveForest extends RandomForest {
     int sum = 0;
     if (m_Classifiers != null) {
       for (Classifier tree : m_Classifiers) {
-        sum += ((MustHaveTree) tree).treesGrown();
+        sum += ((SelectiveTree) tree).treesGrown();
       }
     }
     return sum;
@@ -98,21 +99,21 @@ public class MustHaveForest extends RandomForest {
   @Override
   public String toString() {
     String text = super.toString().replaceFirst("RandomForest",
-      "MustHaveForest");
-    if (m_Classifiers == null || getMustHave().isEmpty()) {
+      "SelectiveForest");
+    if (m_Classifiers == null || getRequiredAttributes().isEmpty()) {
       return text;
     }
-    return text + "\n\nEvery tree splits on: " + getMustHave()
+    return text + "\n\nEvery tree splits on: " + getRequiredAttributes()
       + "\nTrees grown in total, discarded ones included: " + treesGrown()
       + "\n";
   }
 
-  public String mustHaveTipText() {
-    return tree().mustHaveTipText();
+  public String requiredAttributesTipText() {
+    return tree().requiredAttributesTipText();
   }
 
-  public String getMustHave() {
-    return tree().getMustHave();
+  public String getRequiredAttributes() {
+    return tree().getRequiredAttributes();
   }
 
   /**
@@ -120,8 +121,8 @@ public class MustHaveForest extends RandomForest {
    *
    * @param names attribute names, separated by commas
    */
-  public void setMustHave(String names) {
-    tree().setMustHave(names);
+  public void setRequiredAttributes(String names) {
+    tree().setRequiredAttributes(names);
   }
 
   public String maxTriesTipText() {
@@ -141,11 +142,11 @@ public class MustHaveForest extends RandomForest {
     tree().setMaxTries(maxTries);
   }
 
-  private MustHaveTree tree() {
-    return (MustHaveTree) getClassifier();
+  private SelectiveTree tree() {
+    return (SelectiveTree) getClassifier();
   }
 
   public static void main(String[] args) {
-    runClassifier(new MustHaveForest(), args);
+    runClassifier(new SelectiveForest(), args);
   }
 }

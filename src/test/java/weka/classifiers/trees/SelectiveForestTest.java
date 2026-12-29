@@ -14,8 +14,8 @@
  */
 
 /*
- *    MustHaveForestTest.java
- *    Copyright (C) 2026 MustHaveForest contributors
+ *    SelectiveForestTest.java
+ *    Copyright (C) 2026 SelectiveForest contributors
  */
 
 package weka.classifiers.trees;
@@ -52,10 +52,10 @@ import weka.core.SerializationHelper;
 import weka.core.Utils;
 
 /**
- * Tests for MustHaveForest and MustHaveTree. They read the attributes of a tree
- * from its printed text, so they do not rely on the code that they check.
+ * Tests for SelectiveForest and SelectiveTree. They read the attributes of a
+ * tree from its printed text, so they do not rely on the code that they check.
  */
-class MustHaveForestTest {
+class SelectiveForestTest {
 
   // ------------------------------------------------------------- the promise
 
@@ -65,7 +65,7 @@ class MustHaveForestTest {
     throws Exception {
     // numbers, categories, missing values and a name with a space
     Instances data = mixedData(yesNoClass);
-    MustHaveForest forest = grow(data, 200, 1, "body weight, colour");
+    SelectiveForest forest = grow(data, 200, 1, "body weight, colour");
     for (Classifier tree : trees(forest)) {
       assertTrue(attributesIn(tree).containsAll(
         Arrays.asList("body weight", "colour")), tree.toString());
@@ -80,9 +80,9 @@ class MustHaveForestTest {
   void aSingleTreeWorksToo() throws Exception {
     Instances data = numbers(200, 60);
     for (int seed = 1; seed <= 50; seed++) {
-      MustHaveTree tree = new MustHaveTree();
+      SelectiveTree tree = new SelectiveTree();
       tree.setSeed(seed);
-      tree.setMustHave("x1,x2");
+      tree.setRequiredAttributes("x1,x2");
       tree.buildClassifier(data);
       assertTrue(attributesIn(tree).containsAll(Arrays.asList("x1", "x2")));
       assertEquals(seed, tree.getSeed(), "training must not change settings");
@@ -96,7 +96,7 @@ class MustHaveForestTest {
   void withoutRequiredAttributesItIsWekasOwnForest(boolean yesNoClass)
     throws Exception {
     Instances data = mixedData(yesNoClass);
-    MustHaveForest forest = grow(data, 100, 1, "");
+    SelectiveForest forest = grow(data, 100, 1, "");
     assertArrayEquals(texts(normal(data, 100, 1)), texts(forest));
     assertEquals(100, forest.treesGrown());
   }
@@ -117,8 +117,8 @@ class MustHaveForestTest {
   }
 
   /**
-   * The simple way to get such a forest is to grow many normal trees and to pick
-   * out the ones with the attributes. The result must look the same.
+   * The simple way to get such a forest is to grow many normal trees and to
+   * pick out the ones with the attributes. The result must look the same.
    */
   @Test
   void looksLikeNormalTreesPickedOutAfterwards() throws Exception {
@@ -168,8 +168,8 @@ class MustHaveForestTest {
   @Test
   void theNumberOfThreadsDoesNotMatter() throws Exception {
     Instances data = numbers(200, 60);
-    MustHaveForest one = forest(100, 1, "x1,x2");
-    MustHaveForest four = forest(100, 1, "x1,x2");
+    SelectiveForest one = forest(100, 1, "x1,x2");
+    SelectiveForest four = forest(100, 1, "x1,x2");
     four.setNumExecutionSlots(4);
     one.buildClassifier(data);
     four.buildClassifier(data);
@@ -179,28 +179,28 @@ class MustHaveForestTest {
 
   @Test
   void optionsKeepTheirValues() throws Exception {
-    MustHaveForest forest = new MustHaveForest();
+    SelectiveForest forest = new SelectiveForest();
     forest.setOptions(Utils.splitOptions("-I 50 -K 3 -S 5 -max-tries 77 "
-      + "-must-have \"body weight,x2\" -attribute-importance"));
-    assertEquals("body weight,x2", forest.getMustHave());
+      + "-required-attributes \"body weight,x2\" -attribute-importance"));
+    assertEquals("body weight,x2", forest.getRequiredAttributes());
     assertEquals(77, forest.getMaxTries());
     assertEquals(50, forest.getNumIterations());
     assertEquals(3, forest.getNumFeatures());
 
-    MustHaveForest copy = new MustHaveForest();
+    SelectiveForest copy = new SelectiveForest();
     copy.setOptions(forest.getOptions());
     assertArrayEquals(forest.getOptions(), copy.getOptions());
-    assertEquals("body weight,x2", copy.getMustHave());
+    assertEquals("body weight,x2", copy.getRequiredAttributes());
     assertEquals(77, copy.getMaxTries());
   }
 
   @Test
   void aSavedModelStaysTheSame() throws Exception {
     Instances data = mixedData(true);
-    MustHaveForest forest = grow(data, 50, 1, "colour");
+    SelectiveForest forest = grow(data, 50, 1, "colour");
     ByteArrayOutputStream file = new ByteArrayOutputStream();
     SerializationHelper.write(file, forest);
-    MustHaveForest loaded = (MustHaveForest) SerializationHelper.read(
+    SelectiveForest loaded = (SelectiveForest) SerializationHelper.read(
       new ByteArrayInputStream(file.toByteArray()));
     for (int i = 0; i < data.numInstances(); i++) {
       assertArrayEquals(forest.distributionForInstance(data.instance(i)),
@@ -212,7 +212,7 @@ class MustHaveForestTest {
   @Test
   void importanceCountsOnlyTheTreesThatAreKept() throws Exception {
     Instances data = numbers(200, 30);
-    MustHaveForest forest = forest(100, 1, "x1,x2");
+    SelectiveForest forest = forest(100, 1, "x1,x2");
     forest.setComputeAttributeImportance(true);
     forest.buildClassifier(data);
     double[] counts = new double[data.numAttributes()];
@@ -234,8 +234,9 @@ class MustHaveForestTest {
 
   @Test
   void passesWekasOwnChecksForSettings() {
-    check(new MustHaveTree(), "-must-have", "x1,x2", "-max-tries", "5");
-    check(new MustHaveForest(), "-must-have", "x1,x2", "-I", "20");
+    check(new SelectiveTree(), "-required-attributes", "x1,x2",
+      "-max-tries", "5");
+    check(new SelectiveForest(), "-required-attributes", "x1,x2", "-I", "20");
   }
 
   private static void check(OptionHandler scheme, String... options) {
@@ -256,7 +257,7 @@ class MustHaveForestTest {
   // ----------------------------------------------------------------- helpers
 
   /** These two let the tests look at the single trees. */
-  static class OpenForest extends MustHaveForest {
+  static class OpenForest extends SelectiveForest {
     private static final long serialVersionUID = 1L;
 
     Classifier[] trees() {
@@ -282,17 +283,17 @@ class MustHaveForestTest {
       .toArray(String[]::new);
   }
 
-  static MustHaveForest forest(int trees, int seed, String mustHave) {
-    MustHaveForest forest = new OpenForest();
+  static SelectiveForest forest(int trees, int seed, String required) {
+    SelectiveForest forest = new OpenForest();
     forest.setNumIterations(trees);
     forest.setSeed(seed);
-    forest.setMustHave(mustHave);
+    forest.setRequiredAttributes(required);
     return forest;
   }
 
-  static MustHaveForest grow(Instances data, int trees, int seed,
-    String mustHave) throws Exception {
-    MustHaveForest forest = forest(trees, seed, mustHave);
+  static SelectiveForest grow(Instances data, int trees, int seed,
+    String required) throws Exception {
+    SelectiveForest forest = forest(trees, seed, required);
     forest.buildClassifier(data);
     return forest;
   }
@@ -307,8 +308,8 @@ class MustHaveForestTest {
   }
 
   /** The error message that the user sees. */
-  static String errorOf(Instances data, int threads, String mustHave) {
-    MustHaveForest forest = forest(8, 1, mustHave);
+  static String errorOf(Instances data, int threads, String required) {
+    SelectiveForest forest = forest(8, 1, required);
     forest.setMaxTries(5);
     forest.setNumExecutionSlots(threads);
     PrintStream console = System.err;
@@ -337,7 +338,7 @@ class MustHaveForestTest {
 
   /** Share of trees whose first split is on x1 or x2. */
   static double firstSplits(List<Classifier> trees) {
-    return trees.stream().map(MustHaveForestTest::attributesIn)
+    return trees.stream().map(SelectiveForestTest::attributesIn)
       .filter(names -> !names.isEmpty())
       .filter(names -> names.get(0).equals("x1") || names.get(0).equals("x2"))
       .count() / (double) trees.size();

@@ -15,7 +15,7 @@
 
 /*
  *    InstallPackageIT.java
- *    Copyright (C) 2026 MustHaveForest contributors
+ *    Copyright (C) 2026 SelectiveForest contributors
  */
 
 package weka.classifiers.trees;
@@ -55,8 +55,8 @@ class InstallPackageIT {
       new File(System.getProperty("package.zip")).getAbsolutePath());
 
     // weka.Run looks for the name in the same list as WEKA's windows
-    String text = run(java, "weka.Run", ".MustHaveForest", "-t",
-      writeData(folder), "-I", "20", "-must-have", "x1,x2");
+    String text = run(java, "weka.Run", ".SelectiveForest", "-t",
+      writeData(folder), "-I", "20", "-required-attributes", "x1,x2");
     assertTrue(text.contains("Every tree splits on: x1,x2"), text);
     assertTrue(text.contains("Stratified cross-validation"), text);
   }

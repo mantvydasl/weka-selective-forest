@@ -19,7 +19,7 @@
     </file>
     <file>
       <source>target/${project.build.finalName}.jar</source>
-      <destName>mustHaveForest.jar</destName>
+      <destName>selectiveForest.jar</destName>
     </file>
     <file>
       <source>README.md</source>

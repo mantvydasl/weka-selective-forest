@@ -14,8 +14,8 @@
  */
 
 /*
- *    MustHaveTree.java
- *    Copyright (C) 2026 MustHaveForest contributors
+ *    SelectiveTree.java
+ *    Copyright (C) 2026 SelectiveForest contributors
  */
 
 package weka.classifiers.trees;
@@ -41,16 +41,16 @@ import weka.core.WekaException;
  * other random numbers. Nothing else is forced: chance decides where and how
  * often the required attributes are used, and which other attributes are used.
  * <p>
- * This is the tree inside {@link MustHaveForest}.
+ * This is the tree inside {@link SelectiveForest}.
  */
-public class MustHaveTree extends RandomTree {
+public class SelectiveTree extends RandomTree {
 
   private static final long serialVersionUID = 1L;
 
   private static final int DEFAULT_MAX_TRIES = 1000;
 
   /** Names of the required attributes, separated by commas. */
-  protected String m_MustHave = "";
+  protected String m_RequiredAttributes = "";
 
   /** The search stops with an error after this many trees. */
   protected int m_MaxTries = DEFAULT_MAX_TRIES;
@@ -71,7 +71,7 @@ public class MustHaveTree extends RandomTree {
   /** Grows random trees until one of them splits on all required attributes. */
   @Override
   public void buildClassifier(Instances data) throws Exception {
-    int[] required = findAttributes(m_MustHave, data);
+    int[] required = findAttributes(m_RequiredAttributes, data);
     boolean importanceWanted = getComputeImpurityDecreases();
     int seed = getSeed();
     Random otherSeeds = new Random(seed);
@@ -111,8 +111,8 @@ public class MustHaveTree extends RandomTree {
   /** Throws an error if the current model does not have all attributes. */
   void checkFound() throws WekaException {
     if (!m_HasAll) {
-      throw new WekaException("mustHave: none of " + m_TreesGrown
-        + " trees splits on all of these attributes: " + m_MustHave
+      throw new WekaException("requiredAttributes: none of " + m_TreesGrown
+        + " trees splits on all of these attributes: " + m_RequiredAttributes
         + ". Raise numFeatures (now " + getKValue() + ") or maxTries.");
     }
   }
@@ -128,11 +128,11 @@ public class MustHaveTree extends RandomTree {
       }
       Attribute attribute = data.attribute(name);
       if (attribute == null) {
-        throw new WekaException("mustHave: the data has no attribute called '"
-          + name + "'. Upper and lower case matter.");
+        throw new WekaException("requiredAttributes: the data has no attribute "
+          + "called '" + name + "'. Upper and lower case matter.");
       }
       if (attribute.index() == data.classIndex()) {
-        throw new WekaException("mustHave: '" + name
+        throw new WekaException("requiredAttributes: '" + name
           + "' is the class, so trees cannot split on it.");
       }
       positions.add(attribute.index());
@@ -149,15 +149,15 @@ public class MustHaveTree extends RandomTree {
     return m_TreesGrown;
   }
 
-  public String mustHaveTipText() {
+  public String requiredAttributesTipText() {
     return "Names of the attributes that every tree must split on, separated "
       + "by commas, for example: petallength,petalwidth. A tree without all "
       + "of them is thrown away and replaced. Leave this empty for normal "
       + "random trees.";
   }
 
-  public String getMustHave() {
-    return m_MustHave;
+  public String getRequiredAttributes() {
+    return m_RequiredAttributes;
   }
 
   /**
@@ -165,8 +165,8 @@ public class MustHaveTree extends RandomTree {
    *
    * @param names attribute names, separated by commas
    */
-  public void setMustHave(String names) {
-    m_MustHave = names == null ? "" : names.trim();
+  public void setRequiredAttributes(String names) {
+    m_RequiredAttributes = names == null ? "" : names.trim();
   }
 
   public String maxTriesTipText() {
@@ -194,8 +194,8 @@ public class MustHaveTree extends RandomTree {
   public Enumeration<Option> listOptions() {
     Vector<Option> options = new Vector<>();
     options.add(new Option("\tNames of the attributes that every tree must "
-      + "split on,\n\tseparated by commas. (default none)", "must-have", 1,
-      "-must-have <names>"));
+      + "split on,\n\tseparated by commas. (default none)",
+      "required-attributes", 1, "-required-attributes <names>"));
     options.add(new Option("\tStop with an error if this many trees in a row "
       + "do not\n\tsplit on all of them. (default " + DEFAULT_MAX_TRIES + ")",
       "max-tries", 1, "-max-tries <num>"));
@@ -206,9 +206,9 @@ public class MustHaveTree extends RandomTree {
   @Override
   public String[] getOptions() {
     List<String> options = new ArrayList<>();
-    if (!m_MustHave.isEmpty()) {
-      options.add("-must-have");
-      options.add(m_MustHave);
+    if (!m_RequiredAttributes.isEmpty()) {
+      options.add("-required-attributes");
+      options.add(m_RequiredAttributes);
     }
     options.add("-max-tries");
     options.add(String.valueOf(m_MaxTries));
@@ -218,7 +218,7 @@ public class MustHaveTree extends RandomTree {
 
   @Override
   public void setOptions(String[] options) throws Exception {
-    setMustHave(Utils.getOption("must-have", options));
+    setRequiredAttributes(Utils.getOption("required-attributes", options));
     String maxTries = Utils.getOption("max-tries", options);
     setMaxTries(maxTries.isEmpty() ? DEFAULT_MAX_TRIES
       : Integer.parseInt(maxTries));
@@ -226,6 +226,6 @@ public class MustHaveTree extends RandomTree {
   }
 
   public static void main(String[] args) {
-    runClassifier(new MustHaveTree(), args);
+    runClassifier(new SelectiveTree(), args);
   }
 }

@@ -88,7 +88,7 @@ if (-not (Test-Path -Path $MAVEN_M2_PATH)) {
     New-Item -Path $MAVEN_M2_PATH -ItemType Directory | Out-Null
 }
 
-# Changed for MustHaveForest: the original looks up here whether .m2 is a link.
+# Changed for SelectiveForest: the original looks up here whether .m2 is a link.
 # On some computers this stops with "Cannot index into a null array", see
 # https://github.com/apache/maven-wrapper/issues/395
 $MAVEN_WRAPPER_DISTS = "$MAVEN_M2_PATH/wrapper/dists"

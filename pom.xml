@@ -4,10 +4,10 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.github.mustHaveForest</groupId>
-  <artifactId>mustHaveForest</artifactId>
+  <groupId>io.github.selectiveForest</groupId>
+  <artifactId>selectiveForest</artifactId>
   <version>1.0.0</version>
-  <name>MustHaveForest</name>
+  <name>SelectiveForest</name>
   <description>Random forest for WEKA that keeps only trees with the attributes you require</description>
   <licenses>
     <license>
@@ -19,7 +19,7 @@
   <properties>
     <!-- GitHub fills these two in by itself when it builds the package -->
     <github.owner>OWNER</github.owner>
-    <github.repo>weka-must-have-forest</github.repo>
+    <github.repo>weka-selective-forest</github.repo>
 
     <!-- Shown in WEKA's package manager. You can put a name and an e-mail
          address here instead of the owner of the GitHub repository. -->
