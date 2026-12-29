@@ -10,7 +10,11 @@
   <includeBaseDirectory>false</includeBaseDirectory>
   <files>
     <file>
-      <source>src/package/Description.props</source>
+      <!-- WEKA installs every zip file that has a Description.props somewhere.
+           The other name makes it refuse a zip file of this repository, which
+           has no compiled classes. -->
+      <source>src/package/Description.props.template</source>
+      <destName>Description.props</destName>
       <filtered>true</filtered>
     </file>
     <file>

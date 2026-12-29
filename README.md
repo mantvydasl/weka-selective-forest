@@ -16,7 +16,7 @@ It works with WEKA 3.8.1, 3.9.1 and newer, and it does not change any WEKA files
 
 ## Install
 
-1. Download `mustHaveForest-1.0.0.zip` from the [latest release](../../releases/latest). Do not unpack it.
+1. Download `mustHaveForest-1.0.0.zip` from the [latest release](../../releases/latest). Do not unpack it. The files called "Source code" on that page are not WEKA packages.
 2. Start WEKA and open **Tools > Package manager**.
 3. Click **File/URL** at the top right, then **Browse...**. Select the zip file and click **OK**.
 4. Restart WEKA.
