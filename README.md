@@ -2,7 +2,7 @@
 
 [![build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
 
-A random forest that keeps only the trees that use the attributes (variables) you require.
+A random forest for [WEKA](https://ml.cms.waikato.ac.nz/weka) that keeps only the trees that use the attributes (variables) you require.
 
 In a normal random forest, each split chooses from a few attributes picked at random. So even an attribute that you know is important is missing from many trees. MustHaveForest grows normal random trees, throws away every tree that does not split on all required attributes, and grows a new one in its place.
 
@@ -12,7 +12,15 @@ Nothing else is forced:
 - All other attributes stay random.
 - Without required attributes, the forest is exactly the same as WEKA's RandomForest.
 
-It works with WEKA 3.8.1, 3.9.1 and newer, and it does not change any WEKA files.
+## What you need
+
+| To do this | You need |
+|---|---|
+| Use it in WEKA | WEKA 3.8.1, 3.9.1 or newer, on Windows, macOS or Linux |
+| Change the code on your computer | A JDK (Java development kit), version 11 or newer |
+| Change the code on GitHub | Nothing. GitHub builds and tests every change |
+
+You do not need Docker or conda.
 
 ## Install
 
@@ -21,7 +29,7 @@ It works with WEKA 3.8.1, 3.9.1 and newer, and it does not change any WEKA files
 3. Click **File/URL** at the top right, then **Browse...**. Select the zip file and click **OK**.
 4. Restart WEKA.
 
-Or in a command window:
+The package does not change any files of WEKA. To install it in a command window instead, type:
 
 ```
 java -cp weka.jar weka.core.WekaPackageManager -install-package mustHaveForest-1.0.0.zip
@@ -29,12 +37,14 @@ java -cp weka.jar weka.core.WekaPackageManager -install-package mustHaveForest-1
 
 ## Use
 
-In the Explorer:
-
-1. Open your data and go to **Classify > Choose > trees > MustHaveForest**.
+1. In WEKA's Explorer, open your data and go to **Classify > Choose > trees > MustHaveForest**.
 2. Click the text next to **Choose** to open the settings.
-3. Type the names of the required attributes in `mustHave`, separated by commas, for example `petallength,petalwidth`.
+3. Type the names of the required attributes in `mustHave`, separated by commas.
 4. Click **OK**, then **Start**.
+
+This example uses the file `iris.arff` from WEKA's `data` folder:
+
+<p><img src="docs/settings.png" width="380" alt="The settings of MustHaveForest in WEKA. The field mustHave contains petallength,petalwidth."></p>
 
 The output says how many trees were needed:
 
@@ -43,13 +53,13 @@ Every tree splits on: petallength,petalwidth
 Trees grown in total, discarded ones included: 105
 ```
 
-In a command window:
+The same in a command window:
 
 ```
 java -cp weka.jar --add-opens=java.base/java.lang=ALL-UNNAMED weka.Run .MustHaveForest -t iris.arff -must-have petallength,petalwidth
 ```
 
-In Java, with `weka.jar` and `mustHaveForest.jar` (it is inside the zip file) on the class path:
+And in Java, with `weka.jar` and `mustHaveForest.jar` (it is inside the zip file) on the class path:
 
 ```java
 MustHaveForest forest = new MustHaveForest();
@@ -57,7 +67,7 @@ forest.setMustHave("petallength,petalwidth");
 forest.buildClassifier(data);
 ```
 
-## Settings
+### Settings
 
 | In the window | Command line | Meaning |
 |---|---|---|
@@ -93,27 +103,43 @@ To avoid it, let Java use the English number format, then restart WEKA:
 
 This applies to all Java programs that you start afterwards.
 
-## Build and test
+## Change and test the code
 
 You need a JDK (Java development kit), version 11 or newer. The Java inside WEKA is not enough, because it cannot compile. Everything else is downloaded the first time.
 
 Open a command window in the folder of this repository and type:
 
 - Windows: `mvnw verify`
-- macOS and Linux: `./mvnw verify`
+- macOS and Linux: `sh mvnw verify`
 
-If Java is not found, or if it is the wrong one, first set the folder of your JDK. For example, on Windows:
+At the end, it must say `BUILD SUCCESS`. The finished package is then in the folder `target`.
+
+This runs all tests, once in the language of the computer and once in Lithuanian. Then it installs the package in an empty WEKA in a temporary folder and trains a forest there. Your own WEKA is not changed.
+
+**If Java is not found, or if it is the wrong one,** first set the folder of your JDK. For example, on Windows:
 
 ```
 set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21"
 ```
 
-This compiles the code and runs the tests, once in the language of the computer and once in Lithuanian. Then it installs the finished package in an empty WEKA in a temporary folder and trains a forest there. Your own WEKA is not changed. At the end, it must say `BUILD SUCCESS`. You find the package in the folder `target`.
+**If you have no JDK,** install one, for example from [Adoptium](https://adoptium.net). If you use conda, this works too:
 
-GitHub does the same on Windows, macOS and Linux after every push.
+```
+conda create -n musthaveforest -c conda-forge openjdk=21
+conda activate musthaveforest
+```
 
-To publish a new version, change `<version>` and `<package.date>` in `pom.xml` and push. Then create a release on GitHub with a tag like `v1.0.1`. GitHub adds the zip file to the release.
+After every push, GitHub runs the same tests on Windows, macOS and Linux, with new and old versions of WEKA and Java.
+
+### Publish a new version
+
+1. Change `<version>` in `pom.xml` and push.
+2. Create a release on GitHub. As the tag, type `v` and the version, for example `v1.0.1`.
+
+GitHub tests the code again and adds the zip file for WEKA to the release after a few minutes.
 
 ## License
 
-GNU General Public License, version 3 or later, like WEKA. See [LICENSE](LICENSE).
+MustHaveForest is free software under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE). WEKA uses the same license, and MustHaveForest extends classes of WEKA.
+
+The build scripts `mvnw` and `mvnw.cmd` come from the [Apache Maven Wrapper](https://github.com/apache/maven-wrapper) and are under the [Apache License 2.0](.mvn/wrapper/LICENSE). `mvnw.cmd` has one change, which is marked in the file. The scripts are not part of the WEKA package.

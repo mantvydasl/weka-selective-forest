@@ -17,13 +17,16 @@
   </licenses>
 
   <properties>
-    <!-- Shown in WEKA's package manager. Put your own name and address here. -->
-    <package.author>MustHaveForest contributors</package.author>
-    <package.maintainer>MustHaveForest contributors &lt;musthaveforest@example.org&gt;</package.maintainer>
-    <package.date>2026-12-29</package.date>
-    <!-- GitHub fills these two in by itself -->
+    <!-- GitHub fills these two in by itself when it builds the package -->
     <github.owner>OWNER</github.owner>
     <github.repo>weka-must-have-forest</github.repo>
+
+    <!-- Shown in WEKA's package manager. You can put a name and an e-mail
+         address here instead of the owner of the GitHub repository. -->
+    <package.author>${github.owner}</package.author>
+    <package.maintainer>${github.owner} &lt;${github.owner}@users.noreply.github.com&gt;</package.maintainer>
+    <package.date>${maven.build.timestamp}</package.date>
+    <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
 
     <!-- To test another WEKA: mvn verify -Dweka.artifact=weka-stable -Dweka.version=3.8.6 -->
     <weka.artifact>weka-dev</weka.artifact>
@@ -32,7 +35,6 @@
     <!-- WEKA 3.8 and 3.9 also run with Java 8 -->
     <maven.compiler.release>8</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.build.outputTimestamp>${package.date}T00:00:00Z</project.build.outputTimestamp>
 
     <junit.version>5.10.1</junit.version>
     <compiler.plugin.version>3.13.0</compiler.plugin.version>
