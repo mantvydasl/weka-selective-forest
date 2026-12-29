@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The contents of the zip file that WEKA's package manager installs -->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.1.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.1.0 https://maven.apache.org/xsd/assembly-2.1.0.xsd">
+  <id>weka-package</id>
+  <formats>
+    <format>zip</format>
+  </formats>
+  <includeBaseDirectory>false</includeBaseDirectory>
+  <files>
+    <file>
+      <source>src/package/Description.props</source>
+      <filtered>true</filtered>
+    </file>
+    <file>
+      <source>target/${project.build.finalName}.jar</source>
+      <destName>mustHaveForest.jar</destName>
+    </file>
+    <file>
+      <source>README.md</source>
+    </file>
+    <file>
+      <source>LICENSE</source>
+    </file>
+  </files>
+  <fileSets>
+    <fileSet>
+      <directory>src/main</directory>
+    </fileSet>
+  </fileSets>
+</assembly>

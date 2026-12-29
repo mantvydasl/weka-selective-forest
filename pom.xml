@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.mustHaveForest</groupId>
+  <artifactId>mustHaveForest</artifactId>
+  <version>1.0.0</version>
+  <name>MustHaveForest</name>
+  <description>Random forest for WEKA that keeps only trees with the attributes you require</description>
+  <licenses>
+    <license>
+      <name>GPL-3.0-or-later</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+    </license>
+  </licenses>
+
+  <properties>
+    <!-- Shown in WEKA's package manager. Put your own name and address here. -->
+    <package.author>MustHaveForest contributors</package.author>
+    <package.maintainer>MustHaveForest contributors &lt;musthaveforest@example.org&gt;</package.maintainer>
+    <package.date>2026-12-29</package.date>
+    <!-- GitHub fills these two in by itself -->
+    <github.owner>OWNER</github.owner>
+    <github.repo>weka-must-have-forest</github.repo>
+
+    <!-- To test another WEKA: mvn verify -Dweka.artifact=weka-stable -Dweka.version=3.8.6 -->
+    <weka.artifact>weka-dev</weka.artifact>
+    <weka.version>3.9.7</weka.version>
+
+    <!-- WEKA 3.8 and 3.9 also run with Java 8 -->
+    <maven.compiler.release>8</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.build.outputTimestamp>${package.date}T00:00:00Z</project.build.outputTimestamp>
+
+    <junit.version>5.10.1</junit.version>
+    <compiler.plugin.version>3.13.0</compiler.plugin.version>
+    <resources.plugin.version>3.3.1</resources.plugin.version>
+    <surefire.plugin.version>3.2.5</surefire.plugin.version>
+    <jar.plugin.version>3.4.1</jar.plugin.version>
+    <assembly.plugin.version>3.7.1</assembly.plugin.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>nz.ac.waikato.cms.weka</groupId>
+      <artifactId>${weka.artifact}</artifactId>
+      <version>${weka.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>${resources.plugin.version}</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler.plugin.version}</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>${jar.plugin.version}</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>${assembly.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>weka-package</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+            <configuration>
+              <appendAssemblyId>false</appendAssemblyId>
+              <attach>false</attach>
+              <descriptors>
+                <descriptor>src/package/weka-package.xml</descriptor>
+              </descriptors>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.plugin.version}</version>
+        <configuration>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- WEKA searches the class path for its classes, so show it openly -->
+          <useManifestOnlyJar>false</useManifestOnlyJar>
+        </configuration>
+        <executions>
+          <execution>
+            <!-- Some languages write numbers in another way, for example with
+                 another minus sign. The results must be right there as well. -->
+            <id>test-in-lithuanian</id>
+            <phase>test</phase>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <argLine>-Duser.language=lt -Duser.country=LT</argLine>
+            </configuration>
+          </execution>
+          <execution>
+            <id>install-in-weka</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <includes>
+                <include>**/*IT.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <package.zip>${project.build.directory}/${project.build.finalName}.zip</package.zip>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

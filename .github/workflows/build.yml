@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Java ${{ matrix.java }}, ${{ matrix.weka }} ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, java: 25, weka: weka-dev, version: 3.9.7 }
+          - { os: macos-latest, java: 25, weka: weka-dev, version: 3.9.7 }
+          - { os: ubuntu-latest, java: 25, weka: weka-dev, version: 3.9.7 }
+          - { os: ubuntu-latest, java: 17, weka: weka-stable, version: 3.8.7 }
+          - { os: ubuntu-latest, java: 11, weka: weka-stable, version: 3.8.1 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: liberica
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: >
+          mvn --batch-mode --no-transfer-progress verify
+          "-Dweka.artifact=${{ matrix.weka }}" "-Dweka.version=${{ matrix.version }}"
+          "-Dgithub.owner=${{ github.repository_owner }}" "-Dgithub.repo=${{ github.event.repository.name }}"
+      # The finished package, ready to install in WEKA
+      - if: matrix.os == 'ubuntu-latest' && matrix.java == 25
+        uses: actions/upload-artifact@v6
+        with:
+          name: mustHaveForest
+          path: target/mustHaveForest-*.zip
+
+  # A tag like v1.0.0 adds the package to the release of the same name
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: mustHaveForest
+      - run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" "mustHaveForest-${GITHUB_REF_NAME#v}.zip" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

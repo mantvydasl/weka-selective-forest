@@ -1,0 +1,13 @@
+# Read by WEKA's package manager
+PackageName=mustHaveForest
+Version=${project.version}
+Date=${package.date}
+Title=Random forest that keeps only trees with the attributes you require
+Category=Classification
+Author=${package.author}
+Maintainer=${package.maintainer}
+License=GPL 3.0
+Description=MustHaveForest is a random forest that keeps only trees that split on every attribute in a given list. A tree without all of them is thrown away and a new one is grown in its place. Nothing else is forced: where and how often the required attributes are used is left to chance.
+URL=https://github.com/${github.owner}/${github.repo}
+PackageURL=https://github.com/${github.owner}/${github.repo}/releases/download/v${project.version}/mustHaveForest-${project.version}.zip
+Depends=weka (>=3.8.1)
