@@ -95,13 +95,20 @@ This applies to all Java programs that you start afterwards.
 
 ## Build and test
 
-You need a JDK (Java development kit), version 11 or newer. Everything else is downloaded:
+You need a JDK (Java development kit), version 11 or newer. The Java inside WEKA is not enough, because it cannot compile. Everything else is downloaded the first time.
+
+Open a command window in the folder of this repository and type:
+
+- Windows: `mvnw verify`
+- macOS and Linux: `./mvnw verify`
+
+If Java is not found, or if it is the wrong one, first set the folder of your JDK. For example, on Windows:
 
 ```
-./mvnw verify
+set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21"
 ```
 
-In a Windows command window, type `mvnw verify`. This compiles the code and runs the tests, once in the language of the computer and once in Lithuanian. Then it installs the finished package in an empty WEKA and trains a forest there. You find the package in the folder `target`.
+This compiles the code and runs the tests, once in the language of the computer and once in Lithuanian. Then it installs the finished package in an empty WEKA in a temporary folder and trains a forest there. Your own WEKA is not changed. At the end, it must say `BUILD SUCCESS`. You find the package in the folder `target`.
 
 GitHub does the same on Windows, macOS and Linux after every push.
 
