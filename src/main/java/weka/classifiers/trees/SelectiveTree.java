@@ -85,8 +85,12 @@ public class SelectiveTree extends RandomTree {
     setComputeImpurityDecreases(true);
     try {
       while (!m_HasAll) {
-        if (m_TreesGrown == m_MaxTries) {
-          checkFound();
+        if (m_TreesGrown >= m_MaxTries) {
+          // No luck with these rows, so take new ones for each further try
+          if (m_NewSample == null || m_TreesGrown - m_MaxTries == m_MaxTries) {
+            checkFound(); // stops with an error
+          }
+          data = m_NewSample.call();
         }
         super.buildClassifier(data); // the first tree is WEKA's normal tree
         m_TreesGrown++;
