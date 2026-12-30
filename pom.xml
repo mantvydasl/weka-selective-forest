@@ -6,7 +6,7 @@
 
   <groupId>io.github.selectiveForest</groupId>
   <artifactId>selectiveForest</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <name>SelectiveForest</name>
   <description>Random forest for WEKA that keeps only trees with the attributes you require</description>
   <licenses>

@@ -18,7 +18,7 @@ WEKA 3.8.1, 3.9.1 or newer, on Windows, macOS or Linux.
 
 ## Install
 
-1. Download `selectiveForest-1.0.0.zip` from the [latest release](../../releases/latest). Do not unpack it. The files called "Source code" on that page are not WEKA packages.
+1. Download `selectiveForest-1.0.1.zip` from the [latest release](../../releases/latest). Do not unpack it. The files called "Source code" on that page are not WEKA packages.
 2. Start WEKA and open **Tools > Package manager**.
 3. Click **File/URL** at the top right, then **Browse...**. Select the zip file and click **OK**.
 4. Restart WEKA.
@@ -26,7 +26,7 @@ WEKA 3.8.1, 3.9.1 or newer, on Windows, macOS or Linux.
 The package does not change any files of WEKA. To install it in a command window instead, type:
 
 ```
-java -cp weka.jar weka.core.WekaPackageManager -install-package selectiveForest-1.0.0.zip
+java -cp weka.jar weka.core.WekaPackageManager -install-package selectiveForest-1.0.1.zip
 ```
 
 ## Use
