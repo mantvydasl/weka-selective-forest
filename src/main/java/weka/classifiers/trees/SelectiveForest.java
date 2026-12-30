@@ -81,6 +81,26 @@ public class SelectiveForest extends RandomForest {
     }
   }
 
+  @Override
+  protected Instances getTrainingSet(int iteration) throws Exception {
+    int[] number = { 0 };
+    ((SelectiveTree) m_Classifiers[iteration]).m_NewSample =
+      () -> sample(iteration, ++number[0]);
+    return sample(iteration, 0);
+  }
+
+  /** Takes a random sample of the rows. Number 0 is WEKA's normal sample. */
+  private synchronized Instances sample(int iteration, int number)
+    throws Exception {
+    int seed = m_Seed;
+    m_Seed += number * m_NumIterations; // a seed that no other sample has
+    try {
+      return super.getTrainingSet(iteration);
+    } finally {
+      m_Seed = seed;
+    }
+  }
+
   /**
    * Number of trees grown for the current model, discarded ones included.
    *
