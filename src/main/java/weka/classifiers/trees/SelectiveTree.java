@@ -106,6 +106,14 @@ public class SelectiveTree extends RandomTree {
     }
   }
 
+  @Override
+  protected Instances getTrainingSet(int iteration) throws Exception {
+    int[] number = { 0 };
+    ((SelectiveTree) m_Classifiers[iteration]).m_NewSample =
+      () -> sample(iteration, ++number[0]);
+    return sample(iteration, 0);
+  }
+
   private boolean usesAll(int[] attributes) {
     for (int attribute : attributes) {
       if (getImpurityDecreases()[attribute][1] == 0) {
