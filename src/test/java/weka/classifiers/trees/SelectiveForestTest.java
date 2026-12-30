@@ -142,6 +142,19 @@ class SelectiveForestTest {
       + "differ clearly, otherwise this test proves nothing");
   }
 
+  @Test
+  void anAttributeThatVariesInOnlyTwoRowsWorks() throws Exception {
+    Instances data = numbers(40, 10);
+    for (int i = 0; i < 40; i++) {
+      data.instance(i).setValue(2, i < 2 ? 1 : 0); // x3
+    }
+    SelectiveForest forest = grow(data, 100, 1, "x3");
+    for (Classifier tree : trees(forest)) {
+      assertTrue(attributesIn(tree).contains("x3"));
+    }
+    assertArrayEquals(texts(forest), texts(grow(data, 100, 1, "x3")));
+  }
+
   // --------------------------------------------------------- errors are shown
 
   @ParameterizedTest
