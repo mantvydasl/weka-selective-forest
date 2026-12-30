@@ -61,6 +61,9 @@ public class SelectiveTree extends RandomTree {
   /** Whether the current model splits on all required attributes. */
   protected boolean m_HasAll;
 
+  /** Gives other random rows. The forest sets this before the training. */
+  transient java.util.concurrent.Callable<Instances> m_NewSample;
+
   @Override
   public String globalInfo() {
     return "Random tree that splits on every attribute in a given list. It is "
